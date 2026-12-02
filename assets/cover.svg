@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="600" viewBox="0 0 420 600">
+  <defs><linearGradient id="night" x2="1" y2="1"><stop stop-color="#132d42"/><stop offset="1" stop-color="#071921"/></linearGradient></defs>
+  <rect width="420" height="600" rx="16" fill="url(#night)"/>
+  <path d="M0 510Q210 415 420 485V600H0Z" fill="#16b2a0"/>
+  <text x="210" y="58" font-family="DejaVu Sans" font-weight="bold" font-size="15" letter-spacing="6" text-anchor="middle" fill="#8edacf">SEGA GENESIS</text>
+  <g font-family="DejaVu Sans" font-weight="bold" font-size="73" text-anchor="middle" fill="#fff3d7">
+    <text x="210" y="156">PUYO</text><text x="210" y="232">PUYO</text>
+  </g>
+  <g stroke="#062530" stroke-width="5">
+    <path d="M65 431Q50 412 66 393Q60 335 108 329Q156 318 168 368Q188 383 176 411Q153 445 118 432Q82 449 65 431" fill="#4bd670"/>
+    <path d="M213 426Q191 402 207 383Q198 326 251 321Q301 311 314 366Q335 385 321 412Q295 445 266 429Q236 447 213 426" fill="#f8ca49"/>
+    <path d="M139 519Q119 496 135 475Q130 423 175 418Q225 405 239 457Q258 476 246 503Q219 537 189 520Q159 538 139 519" fill="#f57997"/>
+  </g>
+  <g fill="white"><ellipse cx="102" cy="372" rx="13" ry="20"/><ellipse cx="132" cy="369" rx="13" ry="20"/><ellipse cx="247" cy="364" rx="13" ry="20"/><ellipse cx="277" cy="363" rx="13" ry="20"/><ellipse cx="171" cy="461" rx="13" ry="20"/><ellipse cx="202" cy="458" rx="13" ry="20"/></g>
+  <g fill="#102c3d"><ellipse cx="107" cy="373" rx="6" ry="11"/><ellipse cx="137" cy="370" rx="6" ry="11"/><ellipse cx="244" cy="365" rx="6" ry="11"/><ellipse cx="274" cy="364" rx="6" ry="11"/><ellipse cx="176" cy="462" rx="6" ry="11"/><ellipse cx="207" cy="459" rx="6" ry="11"/></g>
+  <text x="210" y="571" font-family="DejaVu Sans" font-size="13" letter-spacing="3" text-anchor="middle" fill="#083641">CHAIN REACTION PUZZLES</text>
+</svg>
