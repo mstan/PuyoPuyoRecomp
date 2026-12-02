@@ -9,5 +9,13 @@
     "sources": ["game/puyo_spec.c"],
     "cartridge": {"crc32": "6B5EBD1C", "size": 1048576, "serial": "GM G-4082-00"},
     "mods": []
-  }]
+  }],
+  "distribution": {
+    "resources": [
+      {
+        "source": "README.md",
+        "destination": "README.txt"
+      }
+    ]
+  }
 }
