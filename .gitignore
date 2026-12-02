@@ -1,0 +1,9 @@
+/build*/
+/generated/
+*.bin
+*.mdrom
+*.gen
+*.smd
+*.srm
+*.state
+*.log
