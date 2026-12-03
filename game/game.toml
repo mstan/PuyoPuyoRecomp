@@ -1,7 +1,7 @@
 # Original Japanese cartridge: 512 KiB, CRC32 7F26614E.
 # SHA256 963abf6672c5875b26fd4cd010aa6d280ba9fe3081be46ec86b399e61262b167.
 # Original vectors: reset $200, V-int $524, H-int $6AC, initial SSP $FFFC00.
-# Localization changes the loaded image only; discovery reads the original.
+# Discovery reads the original cartridge; localization is separate title data.
 
 [game]
 output_prefix = "puyo"
