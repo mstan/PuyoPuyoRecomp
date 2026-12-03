@@ -1,11 +1,10 @@
-/* Puyo Puyo, English USA translation v1.0 of the 1992 cartridge.
- * The supported original supplied image is 1 MiB, CRC32 6B5EBD1C.
- * Reset/IRQ dispatch, frame-counter yield and object helper addresses are
- * decoded against this revision. Original file bytes are never rewritten.
- * SRAM uses the supplied header's RA range $200001-$203FFF.
+/* Puyo Puyo, original Japanese 1992 cartridge, CRC32 7F26614E.
+ * The original 512 KiB image is the build and launcher input. Optional
+ * localization changes only the loaded image through the shared engine.
  */
 #include "game_spec.h"
 #include "genesis_runtime.h"
+#include "image_mods.h"
 
 #include <stddef.h>
 #include <stdint.h>
@@ -15,19 +14,29 @@ static void puyo_call_entry_point(void) { recomp_call_addr(0x000200u); }
 static void puyo_call_vblank(void)      { recomp_call_addr(0x000524u); }
 static void puyo_call_hblank(void)      { recomp_call_addr(0x0006ACu); }
 
-/* Generated-dispatch override hook (global symbol, mirrors rka_spec.c). */
+static const GenesisImageMod puyo_image_mods[] = {{
+    .id = "puyo.english",
+    .name = "English localization",
+    .description = "Translate menus and dialogue into English. Turn off for the original Japanese.",
+    .author = "Scrambled Beans / RadioTails and the translation team",
+    .patch_path = "mods/puyo.english/Puyo Puyo (English).ips",
+    .patch_sha256 = "9525be3301a2938b26ade4f93343b508da323ae0ff3ce312b7a1a550172aef4e",
+    .output_sha256 = "7dc0045953df45fe8486a3e6b07bc09808df2a4cc84fad2af822149125fc943f",
+    .output_size = 0x100000u,
+    .default_enabled = 1,
+}};
+
 const GameSpec g_game_spec = {
     .display_name           = "Puyo Puyo",
     .short_name             = "PUYO",
 
-    /* English USA v1.0, serial GM G-4082 -00, region UEJ. */
-    .expected_rom_crc32     = 0x6B5EBD1Cu,
-    .expected_rom_size      = 0x100000u,   /* 1 MiB translation image */
+    /* Original Japanese cartridge, serial GM G-4082 -00, region J. */
+    .expected_rom_crc32     = 0x7F26614Eu,
+    .expected_rom_size      = 0x80000u,
+    .image_mods             = puyo_image_mods,
+    .image_mod_count        = sizeof puyo_image_mods / sizeof puyo_image_mods[0],
 
-    /* No community disasm for Puyo Puyo, so static discovery is heuristic and
-     * will have holes. Run the tier-3 miss fallback always-on: a miss executes
-     * correctly on the interpreter capsule and feeds floor_coverage.toml for the
-     * next regen — the same posture RKA needed. */
+    /* Heuristic discovery retains the shared counted interpreter fallback. */
 
     /* Zero overrides preserve automatic SRAM mapping from the ROM header. */
 
