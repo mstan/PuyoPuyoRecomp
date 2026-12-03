@@ -19,33 +19,7 @@
         "size": 524288,
         "serial": "GM G-4082-00"
       },
-      "mods": [],
-      "external_resources": [
-        {
-          "url": "https://github.com/Scrambled-Beans/puyo1-md-translation/releases/download/V1.1/Puyo_Puyo_Mega_Drive_-_English_-_V1.1.7z",
-          "sha256": "0b75d06b0ac1f0a01adedd090e6ae8cdd5afaf7e2dfcd5e69531dd024476c1cd",
-          "bytes": 134060,
-          "format": "7z",
-          "archive_destination": "licenses/puyo.english/upstream-release.7z",
-          "members": [
-            {
-              "source": "Puyo Puyo (Mega Drive) - English - V1,1/Puyo Puyo (English).ips",
-              "destination": "mods/puyo.english/Puyo Puyo (English).ips",
-              "sha256": "9525be3301a2938b26ade4f93343b508da323ae0ff3ce312b7a1a550172aef4e"
-            },
-            {
-              "source": "Puyo Puyo (Mega Drive) - English - V1,1/3 - Legal Notice.txt",
-              "destination": "licenses/puyo.english/Legal Notice.txt",
-              "sha256": "5f278500b6539bd62bbab82b6979b8f8db1376bb9e42d1a7688ecb89bffd1e12"
-            },
-            {
-              "source": "Puyo Puyo (Mega Drive) - English - V1,1/4 - Translation Credits.txt",
-              "destination": "licenses/puyo.english/Credits.txt",
-              "sha256": "6016824ac2e3cc9b06a0eebf114e13205f943f6ef920b260de000dbcf426f03c"
-            }
-          ]
-        }
-      ]
+      "mods": []
     }
   ],
   "distribution": {
@@ -53,6 +27,10 @@
       {
         "source": "README.md",
         "destination": "README.txt"
+      },
+      {
+        "source": "RELEASE_NOTES_0.1.0.md",
+        "destination": "RELEASE_NOTES.txt"
       }
     ]
   }
