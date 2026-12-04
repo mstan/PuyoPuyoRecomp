@@ -12,7 +12,9 @@
       "cover": "boxart.tga",
       "debug_port": 4392,
       "sources": [
-        "game/puyo_spec.c"
+        "game/puyo_spec.c",
+        "game/puyo_localization.c",
+        "game/puyo_localization_mods.c"
       ],
       "cartridge": {
         "crc32": "7F26614E",
@@ -31,6 +33,18 @@
       {
         "source": "RELEASE_NOTES_0.1.0.md",
         "destination": "RELEASE_NOTES.txt"
+      },
+      {
+        "source": "translations",
+        "destination": "translations"
+      },
+      {
+        "source": "mods",
+        "destination": "mods"
+      },
+      {
+        "source": "RELEASE_NOTES_ENGLISH_PREVIEW.md",
+        "destination": "RELEASE_NOTES_ENGLISH_PREVIEW.md"
       }
     ]
   }

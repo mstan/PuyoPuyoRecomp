@@ -1,0 +1,21 @@
+Legal Notice:
+
+     The Puyo Puyo (Sega Mega Drive/Sega Genesis) English translation patch is not
+official, and is not supported by SEGA, Compile or any other commercial entity. 
+
+     The patch is freeware, which means it can be distributed freely, as long as
+the following conditions are meet:
+     
+     1: The patch has not been distributed with or as part of any ROM image in
+        any format.
+     2: The contents in the "Puyo Puyo (Mega Drive) - English - V1,1.7z" file
+        are left unmodified.
+     3: No goods, services, or money can be charged for this patch in any form, 
+        and must not be included in conjunction with any other offer or monetary
+        exchange.
+
+     The patch is provided as is, and is to be used at your own risk. Anyone
+mentioned in any of the text documents will not be held liable for any damages
+from its use or presence.
+
+-------------------------------------------------------------------------------------------------
