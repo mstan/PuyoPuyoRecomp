@@ -200,8 +200,10 @@ mismatch:
 
 int puyo_text_apply_data(int enabled)
 {
-    /* The extra native sound-test entry already exists in the retail sound
-     * driver. Its reference label/pointer comes from the host record table. */
+    /* The extra sound-test command already exists in the retail driver.
+     * Its label/pointer comes from the host record table. The count at
+     * $1CF71 is table data after RTS $1CF6C; its reader runs on the counted
+     * fallback, so absence from compiled instruction ranges is not evidence. */
     static const uint8_t original = 17, english = 18;
     const uint8_t *target = enabled ? &english : &original;
     const uint8_t *before = enabled ? &original : &english;
