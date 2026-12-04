@@ -4,6 +4,8 @@
  */
 #include "game_spec.h"
 #include "genesis_runtime.h"
+#include "puyo_localization.h"
+#include "puyo_localization_mods.h"
 
 #include <stddef.h>
 #include <stdint.h>
@@ -14,6 +16,8 @@ static void puyo_call_vblank(void)      { recomp_call_addr(0x000524u); }
 static void puyo_call_hblank(void)      { recomp_call_addr(0x0006ACu); }
 
 const GameSpec g_game_spec = {
+    .load_settings         = puyo_localization_load_settings,
+    .mods                  = puyo_localization_mods,
     .display_name           = "Puyo Puyo",
     .short_name             = "PUYO",
 
@@ -41,6 +45,9 @@ const GameSpec g_game_spec = {
     .handle_arg             = NULL,
     .arg_usage              = NULL,
     .dispatch_override      = NULL,
+    .instruction_hook       = puyo_localization_instruction,
+    .rb_state_save          = puyo_localization_state_save,
+    .rb_state_load          = puyo_localization_state_load,
 
     .fill_frame_record      = NULL,
     .frame_record_version   = 0u,

@@ -1,0 +1,31 @@
+format_version = 1
+id = "puyo.localization"
+version = "0.1.0-slice1"
+name = "Puyo Puyo Localization"
+author = "Scrambled Beans; RadioTails; Lost in Localization; SnowyAria; Poppin'★Neni"
+description = "English preview: four main-menu labels and Draco's complete story scene. Other Japanese text remains Japanese."
+license = "Fan translation reference; see translations/NOTICES"
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "PUYO"
+rom_sha256 = "963abf6672c5875b26fd4cd010aa6d280ba9fe3081be46ec86b399e61262b167"
+
+[[feature]]
+id = "localization"
+name = "Localization"
+description = "English preview. Changes apply at the next game start; Off restores Japanese."
+group = "Language"
+default_enabled = false
+
+[[option]]
+feature = "localization"
+id = "language"
+label = "Language"
+type = "choice"
+default = "en"
+
+[[option.choice]]
+value = "en"
+label = "English"

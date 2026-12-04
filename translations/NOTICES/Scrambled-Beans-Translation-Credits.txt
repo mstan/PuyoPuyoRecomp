@@ -1,0 +1,106 @@
+Translation Credits:
+
+-------------------------------------------------------------------------------------------------
+
+     Localization Team:
+	• Scrambled Beans (https://github.com/Scrambled-Beans)    
+
+-------------------------------------------------------------------------------------------------
+
+     Coordinator:
+
+	• RadioTails (https://x.com/RadioTails)
+ 		~ The leader of the Translation Team.          
+		~ Worked with the translators/checked the English translation.
+		~ Wrote the Readme files.
+
+-------------------------------------------------------------------------------------------------
+
+     Japanese Translators:
+
+        • Lost in Localization (https://lostinlocalization.com/)
+	       ~ Translated the text and story script into English.
+
+        • SnowyAria (https://x.com/SnowyAria)
+	       ~ Finalized the text and story script into English. 
+
+-------------------------------------------------------------------------------------------------
+
+     Spanish Translations:
+
+	• Jate (https://x.com/JateJavi)
+               ~ Translated the text and story script into European Spanish.
+
+	• Traducciones MDS (https://x.com/MdsTraducciones)
+               ~ Translated the text and story script into Latin Spanish.
+
+-------------------------------------------------------------------------------------------------
+
+     Programmers:
+
+	• RadioTails (https://x.com/RadioTails)           
+		~ The main programmer.
+
+        • AdolescentSeagull
+               ~ Helped with some of the programming.
+
+	• Nasina (https://github.com/Nasina7)
+               ~ Created a tool to compress the art to the "puyo" format.
+
+	• TomboyDragon
+               ~ Helped with some of the programming.
+               ~ Figured out how to increase the amount of letters used for
+                 each name in the Credits.	
+
+        • Ralakimus
+	       ~ Helped with modifying some code/fixed a few bugs.
+
+-------------------------------------------------------------------------------------------------
+
+     Graphic Editors:
+
+        • E-122-Psi (https://www.deviantart.com/e-122-psi)
+	       ~ Provided the new text for the HIGH SCORE boards.
+
+        • Aburtos
+	       ~ Provided the menu font, continue font, and PRACTICE MODE graphic.
+
+        • Nik Pi
+	       ~ Provided some graphics for the Spanish translation.
+                 These were the game over font and stone board.
+
+        • Kamekku14
+	       ~ Used some ASCII Extended characters from the "Kirby's Avalanche
+                 Dialogue Font Recreation" font pack.
+
+-------------------------------------------------------------------------------------------------
+
+     Software Engineers:
+
+        • YY (https://www.romhacking.net/utilities/119/)
+               ~ For making the "yychr tool" to help edit the graphics.
+
+        • AamirM (https://segaretro.org/Regen)
+               ~ For making the "Regen emulator" to help with debugging.
+
+        • Lab 313 (https://www.romhacking.net/utilities/1123/)
+               ~ For making the "Gens r57shell Mod emulator" to help with debugging.
+
+        • Exodus (https://www.exodusemulator.com/)
+               ~ For making the "Exodus emulator" to help with debugging.
+
+-------------------------------------------------------------------------------------------------
+
+     Special Thanks:
+
+        • Poppin'★Neni (https://www.nenilein.com/about) 
+	       ~ Helped with translating some of the text into English.
+
+        • Puyo Puyo (World)™ 
+               ~ Used the graphics "PUYO PUYO", "ALL RIGHT", and "OH NO" from
+                 the English Arcade release of Puyo Puyo (World). 
+
+        • Kirby's Avalanche™
+               ~ A modified version of the story mode font was used. 
+
+-------------------------------------------------------------------------------------------------

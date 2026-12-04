@@ -25,6 +25,10 @@ level_modes = []
 # Early table dispatcher and vector handlers.
 extra = [
   0x000200, 0x000524, 0x0006AC, 0x00050C, 0x00F90C,
+  # Original font uploader and story-reader control handlers used by the
+  # host-data localization hooks. These are original cartridge entry points.
+  0x000C82, 0x00E11A, 0x00E16C, 0x00E182, 0x00E1A0, 0x00E1BC,
+  0x00E20C, 0x00E242, 0x00E254, 0x00E260, 0x00E26C,
 ]
 # Object allocation helpers retain handlers supplied in A1.
 function_pointer_helpers = [
@@ -59,3 +63,33 @@ late_extra = [
   0x00F600,
 ]
 blacklist = []
+
+# Feed host translation data after original native byte loads. Despite the
+# historical table name, game_hook sites are independent of widescreen.
+[[widescreen_site]]
+addr = 0x000200
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x000C82
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x000CB6
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x000CCE
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00E126
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00E13A
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00E1E4
+kind = "game_hook"
