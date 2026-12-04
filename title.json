@@ -28,35 +28,36 @@
       "mods": [],
       "state": {
         "macro": "PUYO_STATE_BUILD_ID"
-      }
+      },
+      "resources": [
+        {
+          "source": "README.md",
+          "destination": "README.txt"
+        },
+        {
+          "source": "RELEASE_NOTES_0.2.0.md",
+          "destination": "RELEASE_NOTES.txt"
+        },
+        {
+          "source": "translations/CREDITS.txt",
+          "destination": "translations/CREDITS.txt"
+        },
+        {
+          "source": "translations/NOTICES/Scrambled-Beans-Translation-Credits.txt",
+          "destination": "translations/NOTICES/Scrambled-Beans-Translation-Credits.txt"
+        },
+        {
+          "source": "translations/NOTICES/Scrambled-Beans-Legal-Notice.txt",
+          "destination": "translations/NOTICES/Scrambled-Beans-Legal-Notice.txt"
+        },
+        {
+          "source": "mods",
+          "destination": "mods"
+        }
+      ]
     }
   ],
   "distribution": {
-    "resources": [
-      {
-        "source": "README.md",
-        "destination": "README.txt"
-      },
-      {
-        "source": "RELEASE_NOTES_0.2.0.md",
-        "destination": "RELEASE_NOTES.txt"
-      },
-      {
-        "source": "translations/CREDITS.txt",
-        "destination": "translations/CREDITS.txt"
-      },
-      {
-        "source": "translations/NOTICES/Scrambled-Beans-Translation-Credits.txt",
-        "destination": "translations/NOTICES/Scrambled-Beans-Translation-Credits.txt"
-      },
-      {
-        "source": "translations/NOTICES/Scrambled-Beans-Legal-Notice.txt",
-        "destination": "translations/NOTICES/Scrambled-Beans-Legal-Notice.txt"
-      },
-      {
-        "source": "mods",
-        "destination": "mods"
-      }
-    ]
+    "resources": []
   }
 }
