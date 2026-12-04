@@ -1,0 +1,12 @@
+Puyo Puyo English localization credits
+
+English text and artwork reference Scrambled Beans' Puyo Puyo Mega Drive
+English V1.1 translation, coordinated by RadioTails. Japanese translation:
+Lost in Localization, SnowyAria and Poppin'★Neni.
+
+The complete upstream credits and legal notice accompany this file in
+NOTICES/Scrambled-Beans-Translation-Credits.txt and
+NOTICES/Scrambled-Beans-Legal-Notice.txt, preserved verbatim.
+
+Source: https://github.com/Scrambled-Beans/puyo1-md-translation
+V1.1: https://github.com/Scrambled-Beans/puyo1-md-translation/releases/tag/V1.1

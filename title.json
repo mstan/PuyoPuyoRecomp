@@ -1,7 +1,7 @@
 {
   "format": 1,
   "project": "PuyoPuyoRecomp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "programs": [
     {
       "target": "PuyoPuyoRecomp",
@@ -14,38 +14,50 @@
       "sources": [
         "game/puyo_spec.c",
         "game/puyo_localization.c",
-        "game/puyo_localization_mods.c"
+        "game/puyo_localization_assets.c",
+        "game/puyo_localization_battle.c",
+        "game/puyo_localization_rank.c",
+        "game/puyo_localization_story.c",
+        "game/puyo_localization_text.c"
       ],
       "cartridge": {
         "crc32": "7F26614E",
         "size": 524288,
         "serial": "GM G-4082-00"
       },
-      "mods": []
+      "mods": [],
+      "state": {
+        "macro": "PUYO_STATE_BUILD_ID"
+      },
+      "resources": [
+        {
+          "source": "README.md",
+          "destination": "README.txt"
+        },
+        {
+          "source": "RELEASE_NOTES_0.2.0.md",
+          "destination": "RELEASE_NOTES.txt"
+        },
+        {
+          "source": "translations/CREDITS.txt",
+          "destination": "translations/CREDITS.txt"
+        },
+        {
+          "source": "translations/NOTICES/Scrambled-Beans-Translation-Credits.txt",
+          "destination": "translations/NOTICES/Scrambled-Beans-Translation-Credits.txt"
+        },
+        {
+          "source": "translations/NOTICES/Scrambled-Beans-Legal-Notice.txt",
+          "destination": "translations/NOTICES/Scrambled-Beans-Legal-Notice.txt"
+        },
+        {
+          "source": "mods",
+          "destination": "mods"
+        }
+      ]
     }
   ],
   "distribution": {
-    "resources": [
-      {
-        "source": "README.md",
-        "destination": "README.txt"
-      },
-      {
-        "source": "RELEASE_NOTES_0.1.0.md",
-        "destination": "RELEASE_NOTES.txt"
-      },
-      {
-        "source": "translations",
-        "destination": "translations"
-      },
-      {
-        "source": "mods",
-        "destination": "mods"
-      },
-      {
-        "source": "RELEASE_NOTES_ENGLISH_PREVIEW.md",
-        "destination": "RELEASE_NOTES_ENGLISH_PREVIEW.md"
-      }
-    ]
+    "resources": []
   }
 }
