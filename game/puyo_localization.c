@@ -89,7 +89,10 @@ static void reset_localization(void)
         fputs("[localization] Original text reader changed; English was not applied.\n", stderr);
         return;
     }
-    if (!apply_menu(requested)) {
+    /* Reset validates the original cartridge before entering its menus.
+     * Restore our data first; apply English only at the later menu-font
+     * upload. This also keeps a native soft reset's checksum authentic. */
+    if (!apply_menu(0)) {
         fprintf(stderr, "[localization] Menu data conflict: %s\n", genesis_mod_error());
         return;
     }
@@ -125,6 +128,12 @@ int puyo_localization_instruction(uint32_t pc)
     if (pc == 0x200) {
         reset_localization();
     } else if (pc == 0xC82) {
+        /* The original upper-font upload precedes menu construction and
+         * follows the boot cartridge check. Only data is changed here. */
+        if (s_active && g_cpu.A[0] == 0x61400 && !apply_menu(1)) {
+            fprintf(stderr, "[localization] Menu data conflict: %s\n", genesis_mod_error());
+            s_active = 0;
+        }
         /* Select only this exact original font upload, not another asset
          * whose compressed source happens to be nearby in the cartridge. */
         s_font_active = draco() && g_cpu.A[0] == FONT_BASE &&
