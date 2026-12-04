@@ -1,8 +1,6 @@
-/* Puyo Puyo, English USA translation v1.0 of the 1992 cartridge.
- * The supported original supplied image is 1 MiB, CRC32 6B5EBD1C.
- * Reset/IRQ dispatch, frame-counter yield and object helper addresses are
- * decoded against this revision. Original file bytes are never rewritten.
- * SRAM uses the supplied header's RA range $200001-$203FFF.
+/* Puyo Puyo, original Japanese 1992 cartridge, CRC32 7F26614E.
+ * The original 512 KiB image is the build and launcher input.
+ * The original cartridge has no battery-backed save memory.
  */
 #include "game_spec.h"
 #include "genesis_runtime.h"
@@ -15,21 +13,17 @@ static void puyo_call_entry_point(void) { recomp_call_addr(0x000200u); }
 static void puyo_call_vblank(void)      { recomp_call_addr(0x000524u); }
 static void puyo_call_hblank(void)      { recomp_call_addr(0x0006ACu); }
 
-/* Generated-dispatch override hook (global symbol, mirrors rka_spec.c). */
 const GameSpec g_game_spec = {
     .display_name           = "Puyo Puyo",
     .short_name             = "PUYO",
 
-    /* English USA v1.0, serial GM G-4082 -00, region UEJ. */
-    .expected_rom_crc32     = 0x6B5EBD1Cu,
-    .expected_rom_size      = 0x100000u,   /* 1 MiB translation image */
+    /* Original Japanese cartridge, serial GM G-4082 -00, region J. */
+    .expected_rom_crc32     = 0x7F26614Eu,
+    .expected_rom_size      = 0x80000u,
 
-    /* No community disasm for Puyo Puyo, so static discovery is heuristic and
-     * will have holes. Run the tier-3 miss fallback always-on: a miss executes
-     * correctly on the interpreter capsule and feeds floor_coverage.toml for the
-     * next regen — the same posture RKA needed. */
+    /* Heuristic discovery retains the shared counted interpreter fallback. */
 
-    /* Zero overrides preserve automatic SRAM mapping from the ROM header. */
+    /* No SRAM override: this original cartridge has no save memory. */
 
     .call_entry_point       = puyo_call_entry_point,
     .call_vblank            = puyo_call_vblank,
