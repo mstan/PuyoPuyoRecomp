@@ -27,8 +27,12 @@ extra = [
   0x000200, 0x000524, 0x0006AC, 0x00050C, 0x00F90C,
   # Original font uploader and story-reader control handlers used by the
   # host-data localization hooks. These are original cartridge entry points.
-  0x000C82, 0x00E11A, 0x00E16C, 0x00E182, 0x00E1A0, 0x00E1BC,
+  0x000C82, 0x00B792, 0x00E11A, 0x00E16C, 0x00E182, 0x00E1A0, 0x00E1BC,
   0x00E20C, 0x00E242, 0x00E254, 0x00E260, 0x00E26C,
+  # Original text readers not reached by prior menu/story discovery.
+  # These entry points are required to feed the native localization data.
+  0x00AC92, 0x00B114, 0x00C696, 0x00DEEC, 0x01CD28, 0x01CD34, 0x01D024,
+  0x01D08E, 0x01D3C8, 0x01D6C4, 0x01D8E4,
 ]
 # Object allocation helpers retain handlers supplied in A1.
 function_pointer_helpers = [
@@ -64,10 +68,15 @@ late_extra = [
 ]
 blacklist = []
 
-# Feed host translation data after original native byte loads. Despite the
-# historical table name, game_hook sites are independent of widescreen.
+# Host-data reads continue through original native handlers. The historical
+# widescreen_site table also registers ordinary title instruction hooks.
+
 [[widescreen_site]]
 addr = 0x000200
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00034C
 kind = "game_hook"
 
 [[widescreen_site]]
@@ -83,6 +92,142 @@ addr = 0x000CCE
 kind = "game_hook"
 
 [[widescreen_site]]
+addr = 0x0036B4
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00ACA0
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00ACC4
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00ACD4
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00AD14
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00AD72
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00AD96
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00ADA2
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00B13E
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00B1D8
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00B5D6
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00B5F0
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00B5F6
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00B660
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00B67A
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00B680
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00B77C
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00B794
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00B7D2
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00B900
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00B906
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00BC52
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00BD96
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00BD98
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00BDB2
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00C6A8
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00D258
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00D298
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00D2BA
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00DEF8
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00DF00
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00DF1C
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00DF1E
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00DF5C
+kind = "game_hook"
+
+[[widescreen_site]]
 addr = 0x00E126
 kind = "game_hook"
 
@@ -92,4 +237,208 @@ kind = "game_hook"
 
 [[widescreen_site]]
 addr = 0x00E1E4
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00F080
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00F082
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00F0AA
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00F0B8
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00F0C0
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00F0C2
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00F0C4
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x0156AA
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x0156B6
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01CD7C
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01CD80
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01CD8E
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01CD92
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01D048
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01D052
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01D05C
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01D060
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01D096
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01D09A
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01D112
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01D118
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01D11A
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01D3D8
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01D3DA
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01D3DE
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01D3E4
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01D3E6
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01D6C4
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01D6CC
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01D910
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01D926
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01D9A8
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01D9F2
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01DA0E
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01DA2C
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01DA94
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01DABE
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01DAE6
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x006C2C
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x0082DE
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x008310
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x008312
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00832A
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00834E
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x00C272
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01515C
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01517E
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x01518A
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x015194
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x015196
+kind = "game_hook"
+
+[[widescreen_site]]
+addr = 0x0151E6
 kind = "game_hook"

@@ -5,24 +5,22 @@ Supply the **original Japanese cartridge** (512 KiB, CRC32 `7F26614E`) as a
 `.bin` or `.md` file. Open Puyo Puyo, select your cartridge, and press **Play**.
 The launcher remembers your selection and the original file stays unchanged.
 
-The default plays the original Japanese version. The original cartridge has
-no battery-backed save memory. If you previously selected a translated image,
-choose the original Japanese cartridge once.
+**English is enabled by default.** The built-in Localization mod covers the
+story, lessons, tutorial and endings, menus and their artwork, character names,
+battle labels, ranking and initials, options, credits and final prompts.
+Turn **Localization** off on the Mods page for the original Japanese.
+Changes take effect when the game starts. No translation file is needed.
+The original cartridge has no battery-backed save memory.
 
-The Mods page offers a **Localization** English preview, off by default.
-It translates the four main-menu mode labels and Draco's complete story
-scene; other Japanese text remains Japanese. Select English and enable
-Localization before starting a new game. Turn it off for the original text.
-The game prepares everything itself; no translation file is needed.
-
-English wording and glyphs reference **Scrambled Beans**' V1.1 translation,
+English text and graphics reference **Scrambled Beans**' V1.1 translation,
 coordinated by **RadioTails**, with Japanese translation by **Lost in
-Localization**, **SnowyAria**, and **Poppin'★Neni**. The full credits and legal
+Localization**, **SnowyAria**, and **Poppin'?Neni**. The full credits and legal
 notice are included in `translations/NOTICES/`; see
 [translation credits](translations/README.md).
 
-The repository contains title metadata, its game hooks and original cover art.
-It includes no game image or generated game code. Building and packaging use
-the engine's shared entry points; see the
-[engine documentation](https://github.com/mstan/segagenesisrecomp).
-The counted fallback stays available when native code cannot execute an entry.
+The repository contains title metadata, game-specific data and hook bodies,
+and original cover art. It includes no game image or generated game code.
+Building, launcher controls and packaging use the
+[shared engine](https://github.com/mstan/segagenesisrecomp).
+The counted fallback stays available when native code cannot execute an
+original game instruction; English uses the original native drawing paths.

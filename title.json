@@ -1,7 +1,7 @@
 {
   "format": 1,
   "project": "PuyoPuyoRecomp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "programs": [
     {
       "target": "PuyoPuyoRecomp",
@@ -14,7 +14,11 @@
       "sources": [
         "game/puyo_spec.c",
         "game/puyo_localization.c",
-        "game/puyo_localization_mods.c"
+        "game/puyo_localization_assets.c",
+        "game/puyo_localization_battle.c",
+        "game/puyo_localization_rank.c",
+        "game/puyo_localization_story.c",
+        "game/puyo_localization_text.c"
       ],
       "cartridge": {
         "crc32": "7F26614E",
@@ -31,7 +35,7 @@
         "destination": "README.txt"
       },
       {
-        "source": "RELEASE_NOTES_0.1.0.md",
+        "source": "RELEASE_NOTES_0.2.0.md",
         "destination": "RELEASE_NOTES.txt"
       },
       {
@@ -41,10 +45,6 @@
       {
         "source": "mods",
         "destination": "mods"
-      },
-      {
-        "source": "RELEASE_NOTES_ENGLISH_PREVIEW.md",
-        "destination": "RELEASE_NOTES_ENGLISH_PREVIEW.md"
       }
     ]
   }
