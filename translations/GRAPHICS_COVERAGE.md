@@ -23,13 +23,28 @@ changes; it is never a build or runtime input.
 
 ## Reconstruction and native drawing
 
-`localization_assets.inc` stores changed-byte runs against each original
-compressed asset's decoded output. The title decodes the player's original
-asset in host memory, applies the runs, checks the complete output SHA-256,
-and presents a literal stream to the original native `$C82` decompressor.
-The game's decoder, VRAM uploader, plane writer and sprite writer remain
-responsible for drawing. Original compressed bytes, reader opcodes, map
-pointers and sprite records have expected-byte/hash guards.
+`localization_assets.inc` stores explicit original-relative operations:
+
+- Retained bytes come from the player's original asset at the same offset.
+- `FILL` paints or clears constant-color rows using only a value and length.
+  It does not store the removed original glyph bits as an erase mask.
+- `COPY` names an unchanged block in an immutable decoded original asset or
+  the raw player cartridge. Moved retail glyphs and map fragments therefore
+  remain player-derived rather than being compiled into replacement arrays.
+- `XOR` stores only the remaining unequal-byte difference masks. Equal bytes
+  and new zero padding are implicit.
+
+The title decodes all player-owned bases before preparing any translated
+output, so a moved glyph may safely reference an asset uploaded later. It
+checks the complete target SHA-256 and presents a literal stream to the
+original native `$C82` decompressor. The game's decoder, VRAM uploader,
+plane writer and sprite writer still perform the drawing. Original compressed
+bytes, reader opcodes, map pointers and sprite records have guards.
+
+The committed authoring check reports exact common substrings in every
+payload table against raw and decoded originals. Difference masks can still
+have incidental common byte patterns; neither compression nor encoding is
+used to make those matches disappear.
 
 The adapter does not grow the image or write guest instructions. Its three
 mutable state words (enabled, active upload and layout-applied) are
@@ -97,8 +112,14 @@ colored ending background at `$6600..$67FF`.
 
 ## Plane maps and guarded layout spans
 
-The original byte-map writer consumes host tile bytes. Header source
-pointers stay original; larger title/menu maps need no image extension.
+The original byte-map writer consumes host tile bytes reconstructed from
+the player's original map plus original-relative operations. Header source pointers
+stay original; larger title/menu maps need no image extension. All 27 headers
+refer to only 14 unique source-and-result recipes. The eight high-score
+headers share three recipes rather than duplicating their arrays. Each
+recipe has original-source and complete reconstructed-output SHA-256 guards.
+Only authored fill/copy operands and remaining difference masks are compiled,
+not a complete replacement map.
 
 - Title: header `$17548`, 56 to 238 bytes.
 - Mode prompt: `$17446`, 660 to 704 bytes.
@@ -108,8 +129,9 @@ pointers stay original; larger title/menu maps need no image extension.
   `$172F2`, `$17310`, `$1731C`, `$17328`, `$17334`. The four label widths
   are 19, 23, 23 and 13 tiles, in all selected/unselected combinations.
 - Eight high-score headers: `$176A4`, `$176B0`, `$176BC`, `$176C8`,
-  `$176D4`, `$176E0`, `$176EC`, `$176F8`. Sizes are unchanged and every
-  translated map byte differs from its original counterpart.
+  `$176D4`, `$176E0`, `$176EC`, `$176F8`. Sizes are unchanged. Only
+  authored operations are stored; unchanged bytes are read from the
+  corresponding original map at runtime.
 
 Guarded layout spans are four bytes at each of the nineteen title/menu
 headers plus two; `$17500` and `$17340` (two bytes each); and `$C816`
@@ -133,9 +155,15 @@ the same reads. Longer records require no writer or object-lifetime change.
   `$13062`, selected by the native mode object. Only changed records are
   included; the original unused credits group supplies the Endless records.
 
-There are 31 changed records. The group/frame pointer fields and original
-records are guarded. For unused original fields, only their exact pointer
-bytes are guarded; no invalid original record is read.
+There are 31 changed records. Their bytes are reconstructed from the
+player's original record plus fill, copy and remaining XOR operations.
+When the new record is larger, it still derives any borrowed blocks from
+the player's cartridge and keeps zero padding implicit.
+The 14 map recipes and 31 sprite recipes share 45 immutable record caches.
+The group/frame pointer fields, original records and full target results
+are guarded. For unused original fields with no valid old record, only
+their exact pointer bytes are guarded and the new English record is authored
+over an empty base; no invalid original record is read.
 
 ## Native hook contract
 
@@ -160,9 +188,25 @@ their flags before any conditional branch. No hook must reproduce stale
 flags from the replaced input read.
 
 The authored output SHA-256 values and original source hashes are beside
-each asset definition in `localization_assets.inc`; the complete output is
-checked at runtime after applying its runs. Source-only validation has
-reconstructed each original plus its authored runs and compared all twelve
-results with decoded V1.1 data. The adapter has passed a syntax-only C parse
+each asset/record definition in `localization_assets.inc`; the complete output
+is checked at runtime after applying its operations. The committed authoring
+producer is `tools/localization/assets.py`, called by the main authoring tool.
+It accepts explicit original/reference bytes and output directory, with no
+machine-local path, download or build-time dependency. Source-only authoring
+reconstructs all twelve assets, all map bindings and all sprite records and
+compares their complete results with exact V1.1 bytes. The adapter has passed a syntax-only C parse
 with warnings enabled. Build, native-reader execution, rendered coverage and
 human review remain separate steps; this document does not mark them passed.
+
+The snapshot's pure `puyo_assets_state_validate` checks numeric activation,
+upload and layout-state invariants without writing cartridge bytes or
+preparing caches. Apply then reconstructs any missing asset/map/sprite caches
+before restoring the saved guarded layout. This supports the shared player
+save-slot envelope as well as rewind and rollback.
+
+The artwork producer currently emits 432 fill operations, 1,441 original
+copy operations and 2,285 remaining XOR spans, with 15,081 XOR payload bytes.
+A fill covers at least one four-byte graphics row; a copy names at least an
+eight-byte original block. These are transparent reconstruction operations,
+not an encoding of removed Japanese pixels. Every operation is range-checked
+and every complete reconstructed asset/map/sprite result is SHA-checked.

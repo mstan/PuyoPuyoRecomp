@@ -14,9 +14,9 @@ The original cartridge has no battery-backed save memory.
 
 English text and graphics reference **Scrambled Beans**' V1.1 translation,
 coordinated by **RadioTails**, with Japanese translation by **Lost in
-Localization**, **SnowyAria**, and **Poppin'?Neni**. The full credits and legal
+Localization**, **SnowyAria**, and **Poppin'★Neni**. The full credits and legal
 notice are included in `translations/NOTICES/`; see
-[translation credits](translations/README.md).
+[translation credits](translations/CREDITS.txt).
 
 The repository contains title metadata, game-specific data and hook bodies,
 and original cover art. It includes no game image or generated game code.

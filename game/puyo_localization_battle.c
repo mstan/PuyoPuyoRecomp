@@ -206,12 +206,19 @@ size_t puyo_battle_state_save(void *dst, size_t capacity)
     memcpy(dst, &s_enabled, sizeof s_enabled);
     return sizeof s_enabled;
 }
-int puyo_battle_state_load(const void *src, size_t size)
+int puyo_battle_state_validate(const void *src, size_t size)
 {
     uint32_t enabled;
     if (!src || size != sizeof enabled) return 0;
     memcpy(&enabled, src, sizeof enabled);
-    if (enabled > 1 || (enabled && !s_prepared && !puyo_battle_preflight())) return 0;
+    return enabled <= 1;
+}
+int puyo_battle_state_load(const void *src, size_t size)
+{
+    uint32_t enabled;
+    if (!puyo_battle_state_validate(src, size)) return 0;
+    memcpy(&enabled, src, sizeof enabled);
+    if (enabled && !s_prepared && !puyo_battle_preflight()) return 0;
     s_enabled = enabled;
     return 1;
 }

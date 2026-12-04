@@ -25,12 +25,15 @@ level_modes = []
 # Early table dispatcher and vector handlers.
 extra = [
   0x000200, 0x000524, 0x0006AC, 0x00050C, 0x00F90C,
+  # Cold resume after the original common WaitForVint return, for save slots.
+  0x000314,
   # Original font uploader and story-reader control handlers used by the
   # host-data localization hooks. These are original cartridge entry points.
   0x000C82, 0x00B792, 0x00E11A, 0x00E16C, 0x00E182, 0x00E1A0, 0x00E1BC,
   0x00E20C, 0x00E242, 0x00E254, 0x00E260, 0x00E26C,
   # Original text readers not reached by prior menu/story discovery.
-  # These entry points are required to feed the native localization data.
+  # Compile these original readers for the native localization paths too.
+  # Hooks also run in counted fallback; these entries apply with English Off.
   0x00AC92, 0x00B114, 0x00C696, 0x00DEEC, 0x01CD28, 0x01CD34, 0x01D024,
   0x01D08E, 0x01D3C8, 0x01D6C4, 0x01D8E4,
 ]

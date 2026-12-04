@@ -264,7 +264,7 @@ size_t puyo_rank_state_save(void *dst, size_t capacity)
     memcpy(dst,&s_state,sizeof s_state);return sizeof s_state;
 }
 
-int puyo_rank_state_load(const void *src, size_t size)
+int puyo_rank_state_validate(const void *src, size_t size)
 {
     PuyoRankState next;
     if (!src || size!=sizeof next) return 0;
@@ -279,5 +279,12 @@ int puyo_rank_state_load(const void *src, size_t size)
          (next.wrap_destination<OBJECT_BASE+0x12 || next.wrap_destination>=OBJECT_END ||
           ((next.wrap_destination-OBJECT_BASE)&0x3F)<0x12 ||
           ((next.wrap_destination-OBJECT_BASE)&0x3F)>0x14))) return 0;
-    s_state=next;return 1;
+    return 1;
+}
+
+int puyo_rank_state_load(const void *src, size_t size)
+{
+    if (!puyo_rank_state_validate(src, size)) return 0;
+    memcpy(&s_state, src, sizeof s_state);
+    return 1;
 }

@@ -2,7 +2,7 @@
 
 English text, artwork and glyphs follow **Scrambled Beans**' Puyo Puyo Mega
 Drive V1.1 translation, coordinated by **RadioTails**, with Japanese
-translation by **Lost in Localization**, **SnowyAria**, and **Poppin'?Neni**.
+translation by **Lost in Localization**, **SnowyAria**, and **Poppin'★Neni**.
 The complete upstream credits name its programmers, graphic editors and
 other contributors. They are preserved verbatim in
 `NOTICES/Scrambled-Beans-Translation-Credits.txt`; the legal notice is also

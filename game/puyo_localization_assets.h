@@ -13,4 +13,6 @@ int puyo_assets_upload_active(void);
 /* The three-word snapshot includes whether owned cartridge layout spans
  * were applied; loading restores those spans as one guarded transaction. */
 size_t puyo_assets_state_save(void *dst, size_t capacity);
+/* Pure size/range checks for save-slot apply=0 validation. */
+int puyo_assets_state_validate(const void *src, size_t size);
 int puyo_assets_state_load(const void *src, size_t size);

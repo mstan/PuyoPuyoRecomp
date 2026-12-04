@@ -9,7 +9,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef struct { uint32_t offset, size, data; } PuyoAssetRun;
+enum { PUYO_XOR, PUYO_FILL, PUYO_COPY };
+/* COPY source is a decoded-original asset index; ASSET_COUNT names raw ROM.
+ * FILL stores only its authored constant; XOR stores remaining differences. */
+typedef struct { uint32_t offset, size, data, kind, source; } PuyoAssetRun;
 typedef struct {
     const char *name;
     uint32_t source, compressed_size, original_size, target_size, destination, context;
@@ -17,28 +20,31 @@ typedef struct {
     const PuyoAssetRun *runs;
     size_t run_count;
     const uint8_t *changes;
+    size_t change_size;
 } PuyoAssetDefinition;
 typedef struct {
-    uint32_t header, source, original_size, size;
-    const uint8_t *data;
-    uint8_t sha256[32];
-} PuyoMapDefinition;
+    uint32_t source, original_size, size;
+    uint8_t sha256[32], target_sha256[32];
+    const PuyoAssetRun *runs;
+    size_t run_count;
+    const uint8_t *changes;
+    size_t change_size;
+} PuyoRecordDefinition;
+
+typedef struct { uint32_t header, record; } PuyoMapDefinition;
 typedef struct {
     uint32_t address;
     size_t size;
     const uint8_t *before, *after;
 } PuyoLayoutPatch;
-typedef struct {
-    uint32_t field, source, original_size, size;
-    const uint8_t *data;
-    uint8_t sha256[32];
-} PuyoSpriteDefinition;
+typedef struct { uint32_t field, source, record; } PuyoSpriteDefinition;
 #include "localization_assets.inc"
 
 enum { ASSET_COUNT = sizeof puyo_asset_definitions / sizeof *puyo_asset_definitions,
+       RECORD_COUNT = sizeof puyo_record_definitions / sizeof *puyo_record_definitions,
        MAP_CURSOR = 0x18000, SPRITE_CURSOR = 0x10000, ART_CURSOR = 0x20000 };
 typedef struct { uint8_t *bytes; size_t size; } PuyoPreparedAsset;
-static PuyoPreparedAsset s_prepared[ASSET_COUNT];
+static PuyoPreparedAsset s_original[ASSET_COUNT], s_prepared[ASSET_COUNT], s_records[RECORD_COUNT];
 static uint32_t s_enabled, s_upload, s_layout_applied;
 static char s_error[256];
 
@@ -57,16 +63,14 @@ static int source_matches(uint32_t source, size_t size, const uint8_t expected[3
            rmod_sha256_bytes(g_rom + source, size, hash) && !memcmp(hash, expected, 32);
 }
 
-/* This title format's bounded LZ decode reconstructs the player-owned base
- * in host memory. Valid assets contain no reference to an unseeded ring byte.
- * C82 still does the final decompression/upload from the host-derived stream. */
-static int prepare_asset(size_t index)
+/* Decode immutable player-owned bases before preparing any target: title
+ * artwork may COPY a glyph from another original asset that uploads later. */
+static int decode_original_asset(size_t index)
 {
     const PuyoAssetDefinition *a = &puyo_asset_definitions[index];
-    if (!source_matches(a->source, a->compressed_size, a->sha256)) return fail("the cartridge graphics changed");
-    if (a->original_size > a->target_size || a->destination + a->target_size > 0xc000)
-        return fail("the graphics allocation does not match this version");
-    uint8_t *pixels = (uint8_t *)calloc(a->target_size, 1);
+    if (!source_matches(a->source, a->compressed_size, a->sha256) || !a->original_size)
+        return fail("the cartridge graphics changed");
+    uint8_t *pixels = (uint8_t *)calloc(a->original_size, 1);
     if (!pixels) return fail("not enough memory");
     size_t read = 0, written = 0;
     const uint8_t *input = g_rom + a->source;
@@ -88,11 +92,50 @@ static int prepare_asset(size_t index)
         }
     }
     if (!ended || read != a->compressed_size || written != a->original_size) goto invalid;
-    for (size_t i = 0; i < a->run_count; ++i) {
-        const PuyoAssetRun *run = &a->runs[i];
-        if (run->offset > a->target_size || run->size > a->target_size - run->offset) goto invalid;
-        memcpy(pixels + run->offset, a->changes + run->data, run->size);
+    free(s_original[index].bytes);
+    s_original[index].bytes = pixels;
+    s_original[index].size = written;
+    return 1;
+invalid:
+    free(pixels);
+    return fail("the original graphics data does not match this version");
+}
+
+static int apply_changes(uint8_t *out, size_t size, const PuyoAssetRun *runs,
+                         size_t count, const uint8_t *changes, size_t change_size)
+{
+    for (size_t i = 0; i < count; ++i) {
+        const PuyoAssetRun *run = &runs[i];
+        if (run->offset > size || run->size > size - run->offset) return 0;
+        if (run->kind == PUYO_XOR) {
+            if (run->data > change_size || run->size > change_size - run->data) return 0;
+            for (size_t j = 0; j < run->size; ++j)
+                out[run->offset + j] ^= changes[run->data + j];
+        } else if (run->kind == PUYO_FILL) {
+            if (run->data > 255) return 0;
+            memset(out + run->offset, (int)run->data, run->size);
+        } else if (run->kind == PUYO_COPY) {
+            if (run->source > ASSET_COUNT) return 0;
+            const uint8_t *base = run->source == ASSET_COUNT ? g_rom : s_original[run->source].bytes;
+            size_t base_size = run->source == ASSET_COUNT ? 0x80000 : s_original[run->source].size;
+            if (!base || run->data > base_size || run->size > base_size - run->data) return 0;
+            memcpy(out + run->offset, base + run->data, run->size);
+        } else return 0;
     }
+    return 1;
+}
+
+static int prepare_asset(size_t index)
+{
+    const PuyoAssetDefinition *a = &puyo_asset_definitions[index];
+    if (a->original_size > a->target_size || a->target_size > 0xc000 ||
+        a->destination > 0xc000 - a->target_size)
+        return fail("the graphics allocation does not match this version");
+    uint8_t *pixels = (uint8_t *)calloc(a->target_size, 1);
+    if (!pixels) return fail("not enough memory");
+    memcpy(pixels, s_original[index].bytes, a->original_size);
+    if (!apply_changes(pixels, a->target_size, a->runs, a->run_count,
+                       a->changes, a->change_size)) goto invalid;
     uint8_t target_hash[32];
     if (!rmod_sha256_bytes(pixels, a->target_size, target_hash) ||
         memcmp(target_hash, a->target_sha256, 32)) goto invalid;
@@ -119,22 +162,48 @@ invalid:
     return fail("the graphics data does not match this version");
 }
 
+/* Maps and sprite records share original-relative operations. Identical
+ * recipes (including repeated high-score maps) share one immutable cache. */
+static int prepare_record(size_t index)
+{
+    const PuyoRecordDefinition *r = &puyo_record_definitions[index];
+    if (!r->size || r->size > 0x10000 || (r->original_size &&
+        !source_matches(r->source, r->original_size, r->sha256)))
+        return fail("a menu or sprite source changed");
+    uint8_t *bytes = (uint8_t *)calloc(r->size, 1);
+    if (!bytes) return fail("not enough memory");
+    size_t count = r->original_size < r->size ? r->original_size : r->size;
+    if (count) memcpy(bytes, g_rom + r->source, count);
+    if (!apply_changes(bytes, r->size, r->runs, r->run_count,
+                       r->changes, r->change_size)) goto invalid;
+    uint8_t hash[32];
+    if (!rmod_sha256_bytes(bytes, r->size, hash) || memcmp(hash, r->target_sha256, 32)) goto invalid;
+    free(s_records[index].bytes);
+    s_records[index].bytes = bytes;
+    s_records[index].size = r->size;
+    return 1;
+invalid:
+    free(bytes);
+    return fail("the menu or sprite data does not match this version");
+}
+
 int puyo_assets_preflight(void)
 {
     s_error[0] = 0;
     for (size_t i = 0; i < sizeof puyo_asset_hook_sites / sizeof *puyo_asset_hook_sites; ++i)
         if (glue_peek16(puyo_asset_hook_sites[i].pc) != puyo_asset_hook_sites[i].opcode)
             return fail("the original graphics reader changed");
+    for (size_t i = 0; i < ASSET_COUNT; ++i) if (!decode_original_asset(i)) return 0;
     for (size_t i = 0; i < ASSET_COUNT; ++i) if (!prepare_asset(i)) return 0;
+    for (size_t i = 0; i < RECORD_COUNT; ++i) if (!prepare_record(i)) return 0;
     for (size_t i = 0; i < sizeof puyo_map_definitions / sizeof *puyo_map_definitions; ++i) {
         const PuyoMapDefinition *m = &puyo_map_definitions[i];
-        if (glue_peek32(m->header + 6) != m->source || !source_matches(m->source, m->original_size, m->sha256))
+        if (m->record >= RECORD_COUNT || glue_peek32(m->header + 6) != puyo_record_definitions[m->record].source)
             return fail("a menu or background layout changed");
     }
     for (size_t i = 0; i < sizeof puyo_sprite_definitions / sizeof *puyo_sprite_definitions; ++i) {
-        const PuyoSpriteDefinition *s = &puyo_sprite_definitions[i];
-        if (glue_peek32(s->field) != s->source ||
-            (s->original_size && !source_matches(s->source, s->original_size, s->sha256)))
+        const PuyoSpriteDefinition *sprite = &puyo_sprite_definitions[i];
+        if (sprite->record >= RECORD_COUNT || glue_peek32(sprite->field) != sprite->source)
             return fail("a text sprite layout changed");
     }
     return 1;
@@ -244,7 +313,8 @@ int puyo_assets_instruction(uint32_t pc)
     } else if (pc == 0x156b6) {
         const PuyoMapDefinition *map = map_at((g_cpu.A[3] & 0xffffff) - 12);
         size_t at = (g_cpu.A[4] & 0xffffff) - MAP_CURSOR - 1;
-        if (map && at < map->size) g_cpu.D[6] = (g_cpu.D[6] & 0xffffff00) | map->data[at];
+        if (map && at < s_records[map->record].size)
+            g_cpu.D[6] = (g_cpu.D[6] & 0xffffff00) | s_records[map->record].bytes[at];
     } else if (pc == 0xf080) {
         if (title_accent() || sprite_at()) g_cpu.A[3] = SPRITE_CURSOR;
     } else if (pc == 0xf082) {
@@ -252,7 +322,10 @@ int puyo_assets_instruction(uint32_t pc)
          * translated count before the native DBRA sprite loop. */
         const PuyoSpriteDefinition *sprite = sprite_at();
         if (title_accent()) g_cpu.D[2] = (g_cpu.D[2] & 0xffff0000) | 1;
-        else if (sprite) g_cpu.D[2] = (g_cpu.D[2] & 0xffff0000) | ((uint32_t)sprite->data[0] << 8) | sprite->data[1];
+        else if (sprite) {
+            const uint8_t *data = s_records[sprite->record].bytes;
+            g_cpu.D[2] = (g_cpu.D[2] & 0xffff0000) | ((uint32_t)data[0] << 8) | data[1];
+        }
     } else if (pc == 0xf0aa || pc == 0xf0b8 || pc == 0xf0c0 || pc == 0xf0c2 || pc == 0xf0c4) {
         const PuyoSpriteDefinition *sprite = sprite_at();
         int hidden = title_accent();
@@ -263,11 +336,12 @@ int puyo_assets_instruction(uint32_t pc)
             else if (pc == 0xf0c0) glue_poke8(g_cpu.A[4] - 1, 0);
             else if (pc == 0xf0c2) glue_poke16(g_cpu.A[1] - 2, 0);
             else if (pc == 0xf0c4) g_cpu.D[3] = (g_cpu.D[3] & 0xffff0000) | (uint16_t)(0x1ff - glue_peek16(g_cpu.A[0] + 0xa));
-        } else if (sprite && cursor >= 2 && cursor <= sprite->size) {
-            if (pc == 0xf0b8) glue_poke8(g_cpu.A[1] - 1, sprite->data[cursor - 1]);
-            else if (pc == 0xf0c0) glue_poke8(g_cpu.A[4] - 1, sprite->data[cursor - 1]);
+        } else if (sprite && cursor >= 2 && cursor <= s_records[sprite->record].size) {
+            const uint8_t *data = s_records[sprite->record].bytes;
+            if (pc == 0xf0b8) glue_poke8(g_cpu.A[1] - 1, data[cursor - 1]);
+            else if (pc == 0xf0c0) glue_poke8(g_cpu.A[4] - 1, data[cursor - 1]);
             else {
-                uint16_t value = ((uint16_t)sprite->data[cursor - 2] << 8) | sprite->data[cursor - 1];
+                uint16_t value = ((uint16_t)data[cursor - 2] << 8) | data[cursor - 1];
                 if (pc == 0xf0c2) glue_poke16(g_cpu.A[1] - 2, value);
                 else g_cpu.D[3] = (g_cpu.D[3] & 0xffff0000) | value;
             }
@@ -295,27 +369,31 @@ size_t puyo_assets_state_save(void *dst, size_t capacity)
     return sizeof state;
 }
 
-int puyo_assets_state_load(const void *src, size_t size)
+int puyo_assets_state_validate(const void *src, size_t size)
 {
     uint32_t state[3];
     if (!src || size != sizeof state) return 0;
     memcpy(state, src, sizeof state);
-    if (state[0] > 1 || state[1] > ASSET_COUNT || state[2] > 1 ||
-        (!state[0] && (state[1] || state[2])) || (state[1] && !state[2])) return 0;
+    return state[0] <= 1 && state[1] <= ASSET_COUNT && state[2] <= 1 &&
+           (state[0] || (!state[1] && !state[2])) && (!state[1] || state[2]);
+}
+
+int puyo_assets_state_load(const void *src, size_t size)
+{
+    uint32_t state[3];
+    if (!puyo_assets_state_validate(src, size)) return 0;
+    memcpy(state, src, sizeof state);
     if (state[0]) {
-        for (size_t i = 0; i < ASSET_COUNT; ++i) {
-            if (!s_prepared[i].bytes) {
-                /* A Japanese launch may load an English snapshot before
-                 * any immutable English streams have been prepared. */
-                if (!puyo_assets_preflight()) return 0;
-                break;
-            }
-        }
+        int missing = 0;
+        for (size_t i = 0; i < ASSET_COUNT; ++i) if (!s_prepared[i].bytes) missing = 1;
+        for (size_t i = 0; i < RECORD_COUNT; ++i) if (!s_records[i].bytes) missing = 1;
+        /* An English slot loaded after a Japanese launch must reconstruct
+         * every immutable stream and record before its native cursor resumes. */
+        if (missing && !puyo_assets_preflight()) return 0;
     }
     /* Cartridge bytes need not belong to the engine's snapshot. Restore
      * our guarded layout transaction before adopting the saved reader state.
-     * In particular, a pre-upload snapshot must retain the original checksum
-     * until its first translated C82 upload applies the layout again. */
+     * A pre-upload snapshot must retain the original checksum bytes. */
     if (!puyo_assets_apply_data((int)state[2])) return 0;
     s_enabled = state[0]; s_upload = state[1];
     return 1;

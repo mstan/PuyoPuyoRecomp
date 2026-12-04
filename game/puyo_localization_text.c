@@ -8,10 +8,18 @@
 #include <string.h>
 
 typedef struct {
+    uint32_t offset, source, size;
+    uint8_t hash[32];
+} PuyoTextCopy;
+
+typedef struct {
     uint32_t original;
     uint16_t original_size, size, palette;
     uint8_t original_sha256[32];
     const uint8_t *delta;
+    const PuyoTextCopy *copies;
+    size_t copy_count;
+    uint8_t target_hash[32];
 } PuyoTextRecord;
 enum {
     PUYO_TEXT_OPTIONS_GLYPH, PUYO_TEXT_OPTIONS_TABLE, PUYO_TEXT_SOUND_TABLE,
@@ -169,6 +177,18 @@ int puyo_text_preflight(void)
         size_t n = r->original_size < r->size ? r->original_size : r->size;
         if (n) memcpy(s_data[i], g_rom + r->original, n);
         for (unsigned j = 0; j < r->size; ++j) s_data[i][j] ^= r->delta[j];
+        /* Unchanged retail staff glyph runs remain image-derived even when
+         * the English credit reflows them into a new record. */
+        for (size_t j = 0; j < r->copy_count; ++j) {
+            const PuyoTextCopy *copy = &r->copies[j];
+            if (copy->offset > r->size || copy->size > r->size - copy->offset ||
+                copy->source > 0x80000 || copy->size > 0x80000 - copy->source ||
+                !rmod_sha256_bytes(g_rom + copy->source, copy->size, digest) ||
+                memcmp(digest, copy->hash, sizeof digest)) goto mismatch;
+            memcpy(s_data[i] + copy->offset, g_rom + copy->source, copy->size);
+        }
+        if (!rmod_sha256_bytes(s_data[i], r->size, digest) ||
+            memcmp(digest, r->target_hash, sizeof digest)) goto mismatch;
     }
     s_prepared = 1;
     return 1;
@@ -290,12 +310,18 @@ size_t puyo_text_state_save(void *dst, size_t capacity)
     memcpy(dst, state, sizeof state);
     return sizeof state;
 }
-int puyo_text_state_load(const void *src, size_t size)
+int puyo_text_state_validate(const void *src, size_t size)
 {
     uint32_t state[2];
     if (!src || size != sizeof state) return 0;
     memcpy(state, src, sizeof state);
-    if (state[0] > 1 || state[1] > state[0]) return 0;
+    return state[0] <= 1 && state[1] <= state[0];
+}
+int puyo_text_state_load(const void *src, size_t size)
+{
+    uint32_t state[2];
+    if (!puyo_text_state_validate(src, size)) return 0;
+    memcpy(state, src, sizeof state);
     if (state[0] && !s_prepared && !puyo_text_preflight()) return 0;
     if (!puyo_text_apply_data(state[1])) return 0;
     s_enabled = state[0];

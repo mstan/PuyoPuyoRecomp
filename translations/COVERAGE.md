@@ -36,3 +36,12 @@ Previously saved choices migrate to shared settings. Guard/conflict failures
 show a plain sentence on Mods and retain the original game. Every module's
 numeric execution state accompanies the title's normal snapshot; immutable
 host caches regenerate from committed content and the player's cartridge.
+
+Player save slots use the shared build-bound envelope and the same pure-validated
+PYL3 localization blob as rewind/rollback. Captures occur at the original
+common-frame wait (`$310` calling `$32C`), with its original `$314` return
+on the guest stack. Cold resume consumes that one wait return and enters
+`$314`, without resetting the game. Older machine-only slots are rejected.
+The shared host uses the original cartridge identity while the title restores
+its guarded data overlays. Runtime save/restart checks remain separate from
+this source contract.

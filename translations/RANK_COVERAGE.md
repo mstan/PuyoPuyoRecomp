@@ -59,3 +59,13 @@ positions, glyph constants and all eleven default-initial differences.
 Runtime presentation and controller behavior remain for the combined title
 candidate's single build and owner review; this module was not built or run
 separately.
+
+The `$B792` writer is a real original routine entry. The preceding blink helper
+ends with RTS at `$B790`; the original game calls `$B792` directly at `$B5DC`
+and `$B5FC`. It needs A1=text and D5=plane position, without a caller prologue;
+D0 is loaded immediately, and its own D5 pushes/pops balance. The baseline
+native output already contains its independent function and dispatch entry.
+The title's extra entry repeats that discovered boundary; it does not split
+an enclosing routine. The host supplies those inputs and preserves CPU/A7,
+return and split-stack state. The combined candidate will confirm the native
+bodies again, including `$157BA` used by the battle adapter.

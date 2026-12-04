@@ -8,6 +8,11 @@
 #include <stdio.h>
 #include <string.h>
 
+typedef struct PuyoStoryCopy {
+    uint32_t offset, source, size;
+    uint8_t hash[32];
+} PuyoStoryCopy;
+
 typedef struct PuyoSceneData {
     uint32_t source, font_source;
     const uint8_t *glyphs;
@@ -15,6 +20,9 @@ typedef struct PuyoSceneData {
     const uint8_t *bytes;
     size_t size, original_size;
     uint8_t original_hash[32];
+    const PuyoStoryCopy *copies;
+    size_t copy_count;
+    uint8_t target_hash[32];
 } PuyoSceneData;
 
 typedef struct PuyoTextData {
@@ -36,6 +44,7 @@ typedef struct PuyoFontGuard {
 
 enum {
     STORY_FONT_BYTES = 0x2000,
+    STORY_SCRIPT_CAPACITY = 1024,
     TUTORIAL_FONT_BYTES = 0x3600,
     ENDING_FONT_BYTES = 0x1600,
     STREAM_CAPACITY = TUTORIAL_FONT_BYTES + (TUTORIAL_FONT_BYTES + 126) / 127 + 1,
@@ -57,10 +66,12 @@ typedef struct PuyoStoryState {
 } PuyoStoryState;
 
 static PuyoStoryState s_state;
+/* English templates contain placeholders where native control/geometry
+ * spans are unchanged. Those bytes are read from the player's original. */
+static uint8_t s_scene_scripts[17][STORY_SCRIPT_CAPACITY];
+static int s_prepared;
 static uint8_t s_font[TUTORIAL_FONT_BYTES], s_stream[STREAM_CAPACITY];
 static size_t s_stream_size;
-static const PuyoLocalizedText *s_extra;
-static size_t s_extra_count;
 static char s_error[192];
 
 _Static_assert(STORY_FONT_BYTES == 64 * 4 * 32, "Original story font allocation");
@@ -75,12 +86,6 @@ static int original_bytes_match(uint32_t source, size_t size, const uint8_t hash
            rmod_sha256_bytes(g_rom + source, size, actual) && !memcmp(actual, hash, 32);
 }
 
-void puyo_story_extra_text(const PuyoLocalizedText *records, size_t count)
-{
-    s_extra = records;
-    s_extra_count = records ? count : 0;
-}
-
 int puyo_story_preflight(char *error, size_t capacity)
 {
     static const struct { uint32_t pc; uint16_t word; } sites[] = {
@@ -89,6 +94,7 @@ int puyo_story_preflight(char *error, size_t capacity)
         {0xD258,0x2348}, {0xD298,0x6700}, {0xD2BA,0x2149}
     };
     const char *reason = NULL;
+    s_prepared = 0;
     for (size_t i=0; i<sizeof sites/sizeof *sites; ++i)
         if (glue_peek16(sites[i].pc) != sites[i].word) {
             reason = "The text reader was changed; original Japanese is selected.";
@@ -96,7 +102,8 @@ int puyo_story_preflight(char *error, size_t capacity)
         }
     for (unsigned i=0; i<17; ++i) {
         const PuyoSceneData *p=&puyo_scenes[i];
-        if (p->glyph_count>64 || p->source>=0x80000 || p->size>0x80000-p->source) {
+        if (p->glyph_count>64 || p->size>STORY_SCRIPT_CAPACITY ||
+            p->source>=0x80000 || p->size>0x80000-p->source) {
             reason = "The English story data does not fit this cartridge; Japanese is selected.";
             goto done;
         }
@@ -104,6 +111,24 @@ int puyo_story_preflight(char *error, size_t capacity)
             glue_peek32(0x9548+i*4) != p->font_source ||
             !original_bytes_match(p->source,p->original_size,p->original_hash)) {
             reason = "The story text conflicts with another cartridge edit; Japanese is selected.";
+            goto done;
+        }
+        memcpy(s_scene_scripts[i],p->bytes,p->size);
+        for (size_t j=0;j<p->copy_count;++j) {
+            const PuyoStoryCopy *copy=&p->copies[j];
+            if (copy->offset>p->size || copy->size>p->size-copy->offset ||
+                copy->source<p->source || copy->source-p->source>p->original_size ||
+                copy->size>p->original_size-(copy->source-p->source) ||
+                !original_bytes_match(copy->source,copy->size,copy->hash)) {
+                reason = "The original story controls changed; Japanese is selected.";
+                goto done;
+            }
+            memcpy(s_scene_scripts[i]+copy->offset,g_rom+copy->source,copy->size);
+        }
+        uint8_t target_hash[32];
+        if (!rmod_sha256_bytes(s_scene_scripts[i],p->size,target_hash) ||
+            memcmp(target_hash,p->target_hash,sizeof target_hash)) {
+            reason = "The English story data could not be prepared; Japanese is selected.";
             goto done;
         }
     }
@@ -130,6 +155,7 @@ int puyo_story_preflight(char *error, size_t capacity)
         }
     }
 done:
+    s_prepared = !reason;
     if (error && capacity) snprintf(error,capacity,"%s",reason ? reason : "");
     return !reason;
 }
@@ -208,10 +234,6 @@ static int text_data(unsigned identity, uint32_t *source, const uint8_t **bytes,
         const PuyoTextData *p=&puyo_text_records[identity];
         *source=p->source;*bytes=p->bytes;*size=p->size;return 1;
     }
-    for (size_t i=0; i<s_extra_count; ++i)
-        if (s_extra[i].id==identity && identity<5 && s_extra[i].bytes) {
-            *source=s_extra[i].original_source;*bytes=s_extra[i].bytes;*size=s_extra[i].size;return 1;
-        }
     return 0;
 }
 
@@ -326,10 +348,10 @@ int puyo_story_instruction(uint32_t pc)
             if (cursor>p->source && cursor<=p->source+p->size) {
                 size_t offset=cursor-p->source-1;
                 if (pc==0xE1E4 && offset) {
-                    glue_poke8(g_cpu.A[0]+0x12,p->bytes[offset-1]);
-                    glue_poke8(g_cpu.A[0]+0x13,p->bytes[offset]);
+                    glue_poke8(g_cpu.A[0]+0x12,s_scene_scripts[scene][offset-1]);
+                    glue_poke8(g_cpu.A[0]+0x13,s_scene_scripts[scene][offset]);
                 } else if (pc!=0xE1E4)
-                    g_cpu.D[0]=(g_cpu.D[0]&0xFFFFFF00u)|p->bytes[offset];
+                    g_cpu.D[0]=(g_cpu.D[0]&0xFFFFFF00u)|s_scene_scripts[scene][offset];
             }
         }
     } else if (pc==0xD258) {
@@ -368,7 +390,7 @@ size_t puyo_story_state_save(void *dst, size_t capacity)
     memcpy(dst,&s_state,sizeof s_state);return sizeof s_state;
 }
 
-int puyo_story_state_load(const void *src, size_t size)
+int puyo_story_state_validate(const void *src, size_t size)
 {
     PuyoStoryState next;
     if (!src || size!=sizeof next) return 0;
@@ -394,6 +416,15 @@ int puyo_story_state_load(const void *src, size_t size)
             if (identity>=23 || !text_data(identity,&source,&bytes,&bytes_size)) return 0;
         }
     if (next.forced_text && !puyo_text_records[next.forced_text-1].pair_count) return 0;
+    return 1;
+}
+
+int puyo_story_state_load(const void *src, size_t size)
+{
+    PuyoStoryState next;
+    if (!puyo_story_state_validate(src, size)) return 0;
+    memcpy(&next, src, sizeof next);
+    if (next.enabled && !s_prepared && !puyo_story_preflight(s_error,sizeof s_error)) return 0;
     s_state=next;
     if (next.font_kind==FONT_SCENE) prepare_scene_font(next.font_record);
     else if (next.font_kind==FONT_TEXT) prepare_text_font(next.font_record);

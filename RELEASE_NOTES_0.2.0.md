@@ -13,5 +13,5 @@ Existing language choices are retained when updating.
 
 English text and artwork reference Scrambled Beans' V1.1 translation,
 coordinated by RadioTails, with Japanese translation by Lost in Localization,
-SnowyAria and Poppin'?Neni. Complete author credits and the legal notice are
+SnowyAria and Poppin'★Neni. Complete author credits and the legal notice are
 included in `translations/NOTICES/`.

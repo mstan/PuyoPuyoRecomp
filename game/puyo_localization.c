@@ -8,6 +8,7 @@
 #include "puyo_localization_story.h"
 #include "puyo_localization_text.h"
 #include "genesis_runtime.h"
+#include "game_spec.h"
 #include "preloaded_mods.h"
 #include <stdio.h>
 #include <string.h>
@@ -17,16 +18,17 @@ static const char *const s_package = "puyo.localization";
 static const char *const s_feature = "localization";
 
 typedef size_t (*SaveState)(void *, size_t);
+typedef int (*ValidateState)(const void *, size_t);
 typedef int (*LoadState)(const void *, size_t);
-static const struct { SaveState save; LoadState load; } s_modules[] = {
-    {puyo_assets_state_save, puyo_assets_state_load},
-    {puyo_battle_state_save, puyo_battle_state_load},
-    {puyo_rank_state_save, puyo_rank_state_load},
-    {puyo_story_state_save, puyo_story_state_load},
-    {puyo_text_state_save, puyo_text_state_load}
+static const struct { SaveState save; ValidateState validate; LoadState load; } s_modules[] = {
+    {puyo_assets_state_save, puyo_assets_state_validate, puyo_assets_state_load},
+    {puyo_battle_state_save, puyo_battle_state_validate, puyo_battle_state_load},
+    {puyo_rank_state_save, puyo_rank_state_validate, puyo_rank_state_load},
+    {puyo_story_state_save, puyo_story_state_validate, puyo_story_state_load},
+    {puyo_text_state_save, puyo_text_state_validate, puyo_text_state_load}
 };
 enum { MODULE_COUNT = sizeof s_modules / sizeof *s_modules,
-       STATE_MAGIC = 0x50594C32, STATE_CAPACITY = 1024 };
+       STATE_MAGIC = 0x50594C33, STATE_CAPACITY = 1024 };
 typedef struct {
     uint32_t magic, active, sizes[MODULE_COUNT];
 } LocalizationState;
@@ -74,7 +76,12 @@ static void reset_localization(void)
         return;
     }
     if (!requested) {
+        genesis_preloaded_mod_report_error(s_package, s_feature, NULL);
         fprintf(stderr, "[localization] Original Japanese\n");
+        return;
+    }
+    if (glue_peek16(0x200) != 0x4AB9) {
+        show_error("The original game entry was changed; English was not applied. The game will use Japanese.");
         return;
     }
     if (!puyo_assets_reset(1)) { disable_localization(puyo_assets_error()); return; }
@@ -140,10 +147,9 @@ size_t puyo_localization_state_save(void *dst, size_t capacity)
     return total;
 }
 
-int puyo_localization_state_load(const void *src, size_t size)
+int puyo_localization_state_validate(const void *src, size_t size)
 {
     LocalizationState next;
-    uint8_t previous[STATE_CAPACITY];
     if (!src || size < sizeof next || size > STATE_CAPACITY) return 0;
     memcpy(&next, src, sizeof next);
     if (next.magic != STATE_MAGIC || next.active > 1) return 0;
@@ -152,10 +158,21 @@ int puyo_localization_state_load(const void *src, size_t size)
         if (next.sizes[i] != s_modules[i].save(NULL, 0) || next.sizes[i] > size - offset) return 0;
         uint32_t enabled;
         memcpy(&enabled, (const uint8_t *)src + offset, sizeof enabled);
-        if (enabled != next.active) return 0;
+        if (enabled != next.active ||
+            !s_modules[i].validate((const uint8_t *)src + offset, next.sizes[i])) return 0;
         offset += next.sizes[i];
     }
-    if (offset != size || puyo_localization_state_save(previous, sizeof previous) != size) return 0;
+    return offset == size;
+}
+
+int puyo_localization_state_load(const void *src, size_t size)
+{
+    LocalizationState next;
+    uint8_t previous[STATE_CAPACITY];
+    if (!puyo_localization_state_validate(src, size)) return 0;
+    memcpy(&next, src, sizeof next);
+    size_t offset;
+    if (puyo_localization_state_save(previous, sizeof previous) != size) return 0;
     offset = sizeof next;
     for (size_t i = 0; i < MODULE_COUNT; ++i) {
         if (!s_modules[i].load((const uint8_t *)src + offset, next.sizes[i])) {
@@ -170,4 +187,30 @@ int puyo_localization_state_load(const void *src, size_t size)
     }
     s_active = next.active;
     return 1;
+}
+
+/* Player save slots use the engine's build-bound envelope. Validation is a
+ * read-only pass through the exact same module schemas as rollback; applying
+ * the state restores the image overlays through their guarded transactions. */
+size_t puyo_localization_file_size(void)
+{
+    return puyo_localization_state_save(NULL, 0);
+}
+
+int puyo_localization_file_save(void *dst, size_t size)
+{
+    return dst && size == puyo_localization_file_size() &&
+           g_game_spec.state_at_boundary && g_game_spec.state_at_boundary() &&
+           puyo_localization_state_save(dst, size) == size;
+}
+
+int puyo_localization_file_load(const void *src, size_t size, int apply)
+{
+    if (!puyo_localization_state_validate(src, size)) return 0;
+    if (!apply) return 1;
+    /* The engine has restored machine/RAM before applying this payload.
+     * Reject an invalid cold-resume stack before changing any title state;
+     * the engine retains its previous machine snapshot on this failure. */
+    if (!g_game_spec.state_at_boundary || !g_game_spec.state_at_boundary()) return 0;
+    return puyo_localization_state_load(src, size);
 }
