@@ -122,8 +122,9 @@ static void extra_prompt_row(void)
     row_position(0x0600);
     g_cpu.A[1]=NAME_SOURCE;
     g_rte_pending=g_split_sp_popped=0;
-    /* As with the original decompressor helper, the native dispatcher owns
-     * the nested continuation frame. No guest return/stack slot is added. */
+    /* $B792 follows the RTS at $B790; original BSRs at $B5DC and $B5FC
+     * both enter here. The native dispatcher owns the nested continuation
+     * frame; no guest return/stack slot is added. */
     recomp_call_addr(0xB792);
     g_cpu=saved;
     g_rte_pending=saved_return;g_split_sp_popped=saved_split;

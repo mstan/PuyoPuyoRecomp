@@ -101,7 +101,7 @@ def main():
     parser.add_argument("--package-dir", type=Path,
                         help="Also inspect every file in this one staged package; requires --check")
     parser.add_argument("--work-dir", type=Path,
-                        help="Scratch parent for --check; defaults to TEMP/TMP")
+                        help="Scratch parent for --check; defaults beside --output-dir")
     parser.add_argument("--report", type=Path, help="Write the complete authoring/check JSON outside the package")
     args = parser.parse_args()
     if args.package_dir is not None and not args.check:
@@ -109,7 +109,8 @@ def main():
     original = args.rom.read_bytes()
     reference = read_reference(original, args.reference_archive, args.seven_zip)
     if args.check:
-        work = args.work_dir or Path(tempfile.gettempdir())
+        output = args.output_dir.resolve()
+        work = args.work_dir or output.parent / (output.name + ".localization-work")
         work.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="puyo-localization-", dir=work) as scratch:
             generated = Path(scratch)

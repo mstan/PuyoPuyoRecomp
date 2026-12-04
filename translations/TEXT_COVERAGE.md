@@ -24,6 +24,11 @@ original-image target identity protect activation. The only loaded-image
 change here is a guarded one-byte music-entry count (17 to 18) in the original
 data table at `$1CF71`; it is restored before the original checksum, then
 activated at the later font upload. No instruction operand is patched.
+The data classification comes from the original ROM bytes: the reader uses
+LEA `$1CF6E` and an indexed byte read, RTS is at `$1CF6C`, and the following
+table is `5F 5F 5F 11 03 07`. That reader runs on the counted fallback; it is
+not compiled between `$1CDA2` and `$1D024`. Absence from compiled instruction
+ranges is therefore not proof that the count byte is data.
 
 Data bindings use host records addressed by bounded cursor keys beginning at
 `$40000`, with a 512-byte stride and a maximum record size of 338 bytes.

@@ -31,7 +31,9 @@ it to a temporary **in-memory reference only**. It verifies that reference as
 SHA256 `7dc0045953df45fe8486a3e6b07bc09808df2a4cc84fad2af822149125fc943f`.
 No translated image or patch is written, committed, used for recompilation,
 or required at runtime. The final `.inc` files are written under `game/`.
-Use `--output-dir` to select a different source root.
+Use `--output-dir` to select a different source root. The default scratch
+parent is beside that output root, named `<output-dir>.localization-work`;
+`--work-dir` overrides it. System TEMP is not used.
 
 All five outputs are reproducible from these inputs:
 
@@ -41,6 +43,7 @@ All five outputs are reproducible from these inputs:
   sparse unequal XOR spans. Cleared original artwork is a FILL operation,
   not its original bits disguised as an XOR mask; moved matches read the
   original at runtime. Implicit zero tails are not whole arrays.
+  Clears of 1-3 bytes stay XOR; their accepted exact-match caps are 7 raw / 11 decoded bytes.
 - `text.py`: options, sound labels, cast, credits/final prompts and warnings.
   Staff glyph fragments that are already in the original credits are guarded
   COPY records, not literals in a newly reflowed English row.
@@ -69,6 +72,7 @@ contiguous substring against the raw cartridge **and every decoded original
 graphics asset**, with offsets and sample bytes in JSON. A suffix automaton
 indexes one corpus at a time; no sampling or rolling-hash approximation is used.
 Duplicate decoded originals share an index but retain each asset name.
+The corpus decodes the 12 graphics assets only; compressed story, tutorial and ending fonts are not decoded by this byte check.
 
 No common match is hidden by an entropy filter. Constant byte masks, short
 periodic patterns and expected/target layout fields are labelled. A second

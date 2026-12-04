@@ -6,6 +6,7 @@ character names, battle and difficulty labels, options and sound labels,
 ranking and initials, credits and final prompts. Dialogue uses the original
 windows and 16x16 cells with extra pages for the complete English wording.
 Turn Localization off on the Mods page for the original Japanese.
+A save state keeps the language it was made in until reset.
 
 Choose the original Japanese cartridge once, then press Play. No patch or
 other translation input is needed. The original file remains unchanged.
